@@ -3,7 +3,7 @@ const app = express()
 const port = 3000
 
 app.get('/', (req, res) => {
-  res.send('Historical artifacts tracker is running')
+  res.send('Historical artifacts tracker website is running')
 })
 
 
