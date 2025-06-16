@@ -6,7 +6,7 @@ const port = 3000
 
 app.use(cors())
 app.use(express.json())
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 
 app.get('/', (req, res) => {
   res.send('Historical artifacts tracker website is running', process.env.MONGODB_URI)
@@ -40,6 +40,12 @@ async function run() {
     app.get('/add-artifacts', async (req, res) => {
       const artifacts = await artifactsCollection.find().toArray()
       res.send(artifacts)
+    })
+    app.get('/artifact-details/:id', async (req, res) => {
+      const id = req.params.id
+      const query = { _id: new ObjectId(id) }
+      const result = await artifactsCollection.findOne(query)
+      res.send(result)
     })
 
     // Send a ping to confirm a successful connection
