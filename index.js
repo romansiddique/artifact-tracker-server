@@ -1,10 +1,56 @@
+require('dotenv').config()
 const express = require('express')
 const app = express()
+const cors = require('cors')
 const port = 3000
 
+app.use(cors())
+app.use(express.json())
+const { MongoClient, ServerApiVersion } = require('mongodb');
+
 app.get('/', (req, res) => {
-  res.send('Historical artifacts tracker website is running')
+  res.send('Historical artifacts tracker website is running', process.env.MONGODB_URI)
 })
+
+
+
+
+// Create a MongoClient with a MongoClientOptions object to set the Stable API version
+const client = new MongoClient(process.env.MONGODB_URI, {
+  serverApi: {
+    version: ServerApiVersion.v1,
+    strict: true,
+    deprecationErrors: true,
+  }
+});
+
+async function run() {
+  try {
+    // Connect the client to the server	(optional starting in v4.7)
+    await client.connect();
+
+    const artifactsCollection = client.db('artifactsDB').collection('artifactsCollection')
+
+    app.post('/add-artifacts', async(req, res) => {
+      const artifactsData = req.body
+      const result = await artifactsCollection.insertOne(artifactsData)
+      res.send(result)
+    })
+
+    app.get('/add-artifacts', async (req, res) => {
+      const artifacts = await artifactsCollection.find().toArray()
+      res.send(artifacts)
+    })
+
+    // Send a ping to confirm a successful connection
+    await client.db("admin").command({ ping: 1 });
+    console.log("Pinged your deployment. You successfully connected to MongoDB!");
+  } finally {
+    // Ensures that the client will close when you finish/error
+    // await client.close();
+  }
+}
+run().catch(console.dir);
 
 
 app.listen(port, () => {
