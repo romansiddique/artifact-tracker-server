@@ -30,6 +30,7 @@ async function run() {
     await client.connect();
 
     const artifactsCollection = client.db('artifactsDB').collection('artifactsCollection')
+    const likeArtifactsCollection = client.db('artifactsDB').collection('likeArtifactsCollection')
 
     app.post('/add-artifacts', async(req, res) => {
       const artifactsData = req.body
@@ -47,6 +48,36 @@ async function run() {
       const result = await artifactsCollection.findOne(query)
       res.send(result)
     })
+
+
+    // liked artifacts actions
+    app.get('/like-count/:artifactId', async (req, res) => {
+      const { artifactId } = req.params
+      const count = await likeArtifactsCollection.countDocuments({ artifactId })
+      res.send({count})
+    })
+    app.get('/like-check/:artifactId/:likedBy', async (req, res) => {
+      const { artifactId, likedBy } = req.params
+      const query = { artifactId, likedBy }
+      const result = await likeArtifactsCollection.findOne(query)
+      res.send({liked : !!result})
+    })
+    app.post('/like-disLike', async (req, res) => {
+      const { artifactId, likedBy } = req.body
+      const query = {artifactId, likedBy}
+      const existing = await likeArtifactsCollection.findOne(query)
+      if (existing) {
+        await likeArtifactsCollection.deleteOne(query)
+        res.send({liked: false})
+      }
+      else {
+        await likeArtifactsCollection.insertOne(query)
+        res.send({liked: true})
+      }
+    })
+
+
+
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
