@@ -82,9 +82,55 @@ async function run() {
       const likeArtifactsQuery = {likedBy: email}
       const likedArtifacts = await likeArtifactsCollection.find(likeArtifactsQuery).toArray()
       const likedArtifactsIds = likedArtifacts.map(likedArtifact => new ObjectId(likedArtifact.artifactId))
+
       const artifactsCollectionQuery = { _id: { $in: likedArtifactsIds } }
       const likedArtifactsFromArtifactsCollection = await artifactsCollection.find(artifactsCollectionQuery).toArray()
       res.send(likedArtifactsFromArtifactsCollection)
+    })
+
+    // my artifacts actions
+    app.get('/my-artifacts/:email', async (req, res) => {
+      const { email } = req.params
+      const query = { addedByEmail: email }
+      const myArtifacts = await artifactsCollection.find(query).toArray()
+      res.send(myArtifacts)
+    })
+
+    // delete artifacts
+    app.delete('/delete-my-artifact/:id', async (req, res) => {
+      const { id } = req.params
+      const query = { _id: new ObjectId(id) }
+      const deleteResult = await artifactsCollection.deleteOne(query)
+      res.send(deleteResult)
+    })
+
+    // my artifact update
+    app.get('/my-artifact-update/:id', async (req, res) => {
+      const { id } = req.params
+      const query = { _id: new ObjectId(id) }
+      const result = await artifactsCollection.findOne(query)
+      res.send(result)
+    })
+    app.patch('/handle-my-artifact-update/:id', async (req, res) => {
+      const { id } = req.params
+      const data = req.body
+      console.log(data)
+      const filter = { _id: new ObjectId(id) }
+      const updateArtifact = {
+        $set:{
+          name: data.name,
+          image: data.image,
+          type: data.type,
+          contex: data.contex,
+          description: data.description,
+          createdAt: data.createdAt,
+          discoveredAt: data.discoveredAt,
+          discoverBy: data.discoverBy,
+          location: data.location
+        }
+      }
+      const updateResult = await artifactsCollection.updateOne(filter, updateArtifact)
+      res.send(updateResult)
     })
 
 
