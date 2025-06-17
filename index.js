@@ -133,6 +133,37 @@ async function run() {
       res.send(updateResult)
     })
 
+    // featured artifact in home page
+    app.get('/top-liked-artifact', async (req, res) => {
+      const topLiked = await likeArtifactsCollection.aggregate([
+        {
+          $group: {
+            _id: "$artifactId",
+            likeCount: {$sum: 1}
+          }
+        },
+        {
+          $sort: { likeCount: -1 }
+        },
+        {
+          $limit: 6
+        }
+      ]).toArray()
+      
+      const artifactId = topLiked.map(item => new ObjectId(item._id))
+      const query = {_id: {$in: artifactId}}
+      const artifacts = await artifactsCollection.find(query).toArray()
+      
+      const finalArtifactsData = artifacts.map(artifact => {
+        const matched = topLiked.find(item => item._id === artifact._id.toString())
+        return {
+          ...artifact,
+          likeCount: matched?.likeCount || 0
+        }
+      })
+
+      res.send(finalArtifactsData)
+    })
 
 
 
