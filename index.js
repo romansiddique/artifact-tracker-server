@@ -39,7 +39,12 @@ async function run() {
     })
 
     app.get('/add-artifacts', async (req, res) => {
-      const artifacts = await artifactsCollection.find().toArray()
+      const { searchParams } = req.query
+      let query = {}
+      if (searchParams) {
+        query = {name : {$regex: searchParams, $options: "i"}}
+      }
+      const artifacts = await artifactsCollection.find(query).toArray()
       res.send(artifacts)
     })
     app.get('/artifact-details/:id', async (req, res) => {
