@@ -27,7 +27,7 @@ const client = new MongoClient(process.env.MONGODB_URI, {
 async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
-    await client.connect();
+    // await client.connect();
 
     const artifactsCollection = client.db('artifactsDB').collection('artifactsCollection')
     const likeArtifactsCollection = client.db('artifactsDB').collection('likeArtifactsCollection')
@@ -119,7 +119,7 @@ async function run() {
     app.patch('/handle-my-artifact-update/:id', async (req, res) => {
       const { id } = req.params
       const data = req.body
-      console.log(data)
+      // console.log(data)
       const filter = { _id: new ObjectId(id) }
       const updateArtifact = {
         $set:{
@@ -173,8 +173,8 @@ async function run() {
 
 
     // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
-    console.log("Pinged your deployment. You successfully connected to MongoDB!");
+    // await client.db("admin").command({ ping: 1 });
+    // console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
     // Ensures that the client will close when you finish/error
     // await client.close();
