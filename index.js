@@ -50,7 +50,7 @@ async function run() {
     })
 
 
-    // liked artifacts actions
+    // liked button artifacts actions
     app.get('/like-count/:artifactId', async (req, res) => {
       const { artifactId } = req.params
       const count = await likeArtifactsCollection.countDocuments({ artifactId })
@@ -74,6 +74,17 @@ async function run() {
         await likeArtifactsCollection.insertOne(query)
         res.send({liked: true})
       }
+    })
+
+    // my like page 
+    app.get('/liked-artifacts/:email', async (req, res) => {
+      const { email } = req.params
+      const likeArtifactsQuery = {likedBy: email}
+      const likedArtifacts = await likeArtifactsCollection.find(likeArtifactsQuery).toArray()
+      const likedArtifactsIds = likedArtifacts.map(likedArtifact => new ObjectId(likedArtifact.artifactId))
+      const artifactsCollectionQuery = { _id: { $in: likedArtifactsIds } }
+      const likedArtifactsFromArtifactsCollection = await artifactsCollection.find(artifactsCollectionQuery).toArray()
+      res.send(likedArtifactsFromArtifactsCollection)
     })
 
 
